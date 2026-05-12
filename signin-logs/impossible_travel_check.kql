@@ -1,0 +1,13 @@
+// 不可能な移動を検出する
+// 短時間に異なる国からサインインしているユーザーを抽出
+SigninLogs
+| where TimeGenerated > ago(24h)
+| where ResultType == "0"
+| summarize
+    Locations = make_set(Location),
+    Countries = make_set(LocationDetails.countryOrRegion),
+    SigninCount = count()
+    by UserPrincipalName
+| where array_length(Countries) > 1
+| project UserPrincipalName, Countries, Locations, SigninCount
+| sort by SigninCount desc
