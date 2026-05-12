@@ -1,0 +1,15 @@
+// 失敗後に成功したサインインを検出する
+// ブルートフォース成功の可能性を示す
+SigninLogs
+| where TimeGenerated > ago(24h)
+| where ResultType != "0"
+| summarize FailureCount = count() by UserPrincipalName, IPAddress
+| where FailureCount >= 5
+| join kind=inner (
+    SigninLogs
+    | where TimeGenerated > ago(24h)
+    | where ResultType == "0"
+    | project UserPrincipalName, IPAddress, SuccessTime = TimeGenerated
+) on UserPrincipalName, IPAddress
+| project UserPrincipalName, IPAddress, FailureCount, SuccessTime
+| sort by SuccessTime desc
