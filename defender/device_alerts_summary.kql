@@ -1,0 +1,12 @@
+// デバイスごとのアラートを集計する
+// 過去7日間で多くのアラートが発生しているデバイスを特定
+DeviceAlertEvents
+| where TimeGenerated > ago(7d)
+| summarize
+    AlertCount = count(),
+    Severities = make_set(Severity),
+    AlertTitles = make_set(Title)
+    by DeviceName
+| sort by AlertCount desc
+| take 20
+// | top 20 by AlertCount descでもsort以降と同じ結果
