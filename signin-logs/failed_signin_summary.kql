@@ -1,0 +1,7 @@
+// 失敗したサインインを集計する
+// 過去24時間のサインイン失敗をユーザー・IPごとに集計
+SigninLogs
+| where TimeGenerated > ago(24h)
+| where ResultType != "0"  // 0以外はエラー
+| summarize FailureCount = count() by UserPrincipalName, IPAddress, ResultDescription
+| sort by FailureCount desc
