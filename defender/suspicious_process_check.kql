@@ -1,0 +1,17 @@
+// 不審なプロセスを検出する
+// 一般的に悪用されるツールの実行を検出
+DeviceProcessEvents
+| where TimeGenerated > ago(24h)
+| where FileName in~ (
+    "powershell.exe", "cmd.exe", "wscript.exe",
+    "cscript.exe", "mshta.exe", "rundll32.exe"
+)
+| where InitiatingProcessFileName !in~ ("explorer.exe", "svchost.exe")
+| project
+    TimeGenerated,
+    DeviceName,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    InitiatingProcessFileName
+| sort by TimeGenerated desc
